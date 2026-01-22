@@ -1,0 +1,175 @@
+﻿<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hệ Thống Bán Hàng - Design Patterns</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f4f4f9;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+
+        .card {
+            background: white;
+            padding: 2rem;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            width: 400px;
+        }
+
+        h2 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+            color: #555;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            box-sizing: border-box;
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            background-color: #28a745;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: 0.3s;
+            margin-top: 10px;
+        }
+
+            button:hover {
+                background-color: #218838;
+            }
+
+        /* Phần hiển thị kết quả */
+        #resultArea {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 8px;
+            display: none;
+        }
+
+        .success {
+            background-color: #d4edda;
+            border: 1px solid #c3e6cb;
+            color: #155724;
+        }
+
+        .detail-item {
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+
+        .badge {
+            background: #007bff;
+            color: white;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 11px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="card">
+        <h2>🛒 Thanh Toán Đơn Hàng</h2>
+
+        <div class="form-group">
+            <label>Sản phẩm (Builder Pattern)</label>
+            <input type="text" value="Laptop Gaming + Chuột (Combo)" disabled style="background-color: #e9ecef;">
+        </div>
+
+        <div class="form-group">
+            <label>Địa chỉ giao hàng</label>
+            <input type="text" id="address" value="123 Võ Văn Ngân, Thủ Đức" placeholder="Nhập địa chỉ...">
+        </div>
+
+        <div class="form-group">
+            <label>Phương thức thanh toán (Factory Method)</label>
+            <select id="paymentType">
+                <option value="cash">Tiền mặt</option>
+                <option value="paypal">Paypal</option>
+                <option value="vnpay">VNPay QR</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label>Loại khách hàng (Abstract Factory)</label>
+            <select id="customerType">
+                <option value="regular">Khách Thường</option>
+                <option value="vip">Khách VIP (Ưu tiên)</option>
+            </select>
+        </div>
+
+        <button onclick="submitOrder()">XÁC NHẬN ĐẶT HÀNG</button>
+
+        <div id="resultArea" class="success">
+            <h3 style="margin-top:0">✅ Đặt hàng thành công!</h3>
+            <div class="detail-item">💰 <b>Tổng tiền:</b> <span id="resTotal"></span></div>
+            <div class="detail-item">💳 <b>Thanh toán:</b> <span id="resPayment"></span></div>
+            <div class="detail-item">📧 <b>Email:</b> <span id="resEmail"></span></div>
+            <div class="detail-item">📱 <b>SMS:</b> <span id="resSms"></span></div>
+        </div>
+    </div>
+
+    <script>
+        async function submitOrder() {
+            // 1. Lấy dữ liệu từ ô nhập
+            const payment = document.getElementById('paymentType').value;
+            const customer = document.getElementById('customerType').value;
+            const resultArea = document.getElementById('resultArea');
+
+            // 2. Gọi API (Backend cũ của bạn)
+            try {
+                // Tạo URL gọi API: /api/Order/checkout?paymentType=...&customerType=...
+                const url = `/api/Order/checkout?paymentType=${payment}&customerType=${customer}`;
+
+                const response = await fetch(url, {
+                    method: 'POST'
+                });
+
+                if (response.ok) {
+                    const data = await response.json();
+
+                    // 3. Hiển thị dữ liệu lên màn hình
+                    document.getElementById('resTotal').innerText = data.orderDetails.totalAmount + "$";
+                    document.getElementById('resPayment').innerText = data.paymentInfo;
+                    document.getElementById('resEmail').innerText = data.notificationInfo.email;
+                    document.getElementById('resSms').innerText = data.notificationInfo.sms;
+
+                    resultArea.style.display = 'block';
+                } else {
+                    alert("Lỗi khi gọi API!");
+                }
+            } catch (error) {
+                console.error("Lỗi:", error);
+                alert("Không kết nối được tới Server.");
+            }
+        }
+    </script>
+</body>
+</html>
